@@ -175,3 +175,7 @@ func TestDecodeContainsList_Nil(t *testing.T) {
 		t.Errorf("decodeContainsList(nil) = %v, want nil", got)
 	}
 }
+
+func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte, []byte) ([]byte, error) {
+	return nil, nil
+}

@@ -178,4 +178,3 @@ func TestDecodeContainsList_Nil(t *testing.T) {
 		t.Errorf("decodeContainsList(nil) = %v, want nil", got)
 	}
 }
-

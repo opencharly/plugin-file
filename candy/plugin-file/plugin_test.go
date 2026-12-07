@@ -52,6 +52,9 @@ func (c *fakeCC) Box() string                                               { re
 func (c *fakeCC) Instance() string                                          { return "" }
 func (c *fakeCC) Distros() []string                                         { return nil }
 func (c *fakeCC) AddBackground(int)                                         {}
+func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte, []byte) ([]byte, error) {
+	return nil, nil
+}
 
 // TestFileVerb: exists pass, mode mismatch, filetype check, missing file, bare-scalar
 // contains-as-substring. Relocated from charly/checkrun_test.go's TestRunner_FileVerb (#55

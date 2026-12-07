@@ -11,3 +11,34 @@
 discover:
     - path: candy
       recursive: true
+
+# ---------------------------------------------------------------------------
+# THE BED for this plugin.
+#
+# A `kind:local` TEMPLATE installs nothing (`candy: []` is required there) and
+# carries no plan — the checks live on the deploy that composes it. The deploy
+# is `disposable: true`, so `charly check run` may create and remove it.
+#
+# The steps are the plugin candy's own acceptance checks — its verb, dispatched
+# by the check engine of the binary under test — so the run measures that
+# binary, never a stale install from PATH.
+# ---------------------------------------------------------------------------
+plugin-file-bed-base:
+  local:
+    description: 'Minimal kind:local template for the plugin-file bed: installs nothing and carries no
+      plan; the checks live on the deploy that composes it.'
+    candy: []
+check-plugin-file-verb:
+  local:
+    from: plugin-file-bed-base
+    host: local
+    disposable: true
+    lifecycle: test
+    plan:
+    - check: the file verb dispatches through the provider registry and stats a path on a live deployment
+      id: file-verb-dispatches
+      file:
+        file: /etc/hostname
+        exists: true
+      context:
+      - runtime

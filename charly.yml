@@ -1,44 +1,13 @@
-# Makes this plugin repo a PROJECT so its own candy is actually gated.
-#
-# Without a root charly.yml the repo is "project-less": charly scans NO candies at all,
-# so `charly box validate` at the repo root exits 0 on ANY manifest, including one with
-# a malformed `plugin.providers` entry. The stock candy CI step asserted nothing.
-# See opencharly/charly#459.
-#
-# Declaring discover: is the whole fix: the candy is scanned, the CUE schema gate
-# applies, and the STOCK `charly box validate` step starts working with no workflow
-# change. This file declares no entities of its own - it only tells charly where to look.
-discover:
-    - path: candy
-      recursive: true
+repo: opencharly/plugin-file
 
-# ---------------------------------------------------------------------------
-# THE BED for this plugin.
-#
-# A `kind:local` TEMPLATE installs nothing (`candy: []` is required there) and
-# carries no plan — the checks live on the deploy that composes it. The deploy
-# is `disposable: true`, so `charly check run` may create and remove it.
-#
-# The steps are the plugin candy's own acceptance checks — its verb, dispatched
-# by the check engine of the binary under test — so the run measures that
-# binary, never a stale install from PATH.
-# ---------------------------------------------------------------------------
-plugin-file-bed-base:
-  local:
-    description: 'Minimal kind:local template for the plugin-file bed: installs nothing and carries no
-      plan; the checks live on the deploy that composes it.'
-    candy: []
-check-plugin-file-verb:
-  local:
-    from: plugin-file-bed-base
-    host: local
-    disposable: true
-    lifecycle: test
-    plan:
-    - check: the file verb dispatches through the provider registry and stats a path on a live deployment
-      id: file-verb-dispatches
-      file:
-        file: /etc/hostname
-        exists: true
-      context:
-      - runtime
+plugin-file:
+    description: |-
+        The check verb `file`: whether a path exists where the check runs, and its type,
+        mode, owner, group, size, digest, content and link target. It needs only a shell
+        and the core utilities there, and BusyBox has them.
+    module: github.com/opencharly/plugin-file
+    provide:
+        verb: {file: {}}
+    step:
+        - check: the root directory is a directory
+          file: {path: /, filetype: directory}

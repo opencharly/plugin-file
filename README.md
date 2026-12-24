@@ -1,59 +1,49 @@
 # plugin-file
 
-The `file` multi-role state-provision verb — a host-coupled plugin that both
-**checks** a path's state and **renders** an idempotent file-creation.
+The `file` check verb: whether a path exists where the check runs, and what it is.
 
 ## What it provides
 
-| Capability | Surface |
+- `verb:file` — takes a `path`, and `present`, which is `true` unless the check writes `false`. The check
+  passes when the path exists and everything else it names holds, or, with `present: false` alone, when the
+  path does not exist.
+
+| Field | What it is compared with |
 |---|---|
-| `verb:file` | the `file:` check verb (`do:assert`) — stat a path and assert `exists` / `mode` / `owner` / `group` / `filetype` / `contains` / `link_target` / `sha256` |
+| `filetype` | `file`, `directory` or `symlink` |
+| `mode` | the permissions, such as `"0644"` |
+| `owner`, `group_of` | the names of the owning user and group |
+| `size`, `sha256`, `content` | the bytes, the digest and the text of the file |
+| `link_target` | the path a symlink leads to in the end |
 
-The verb is a `kit.CheckVerbProvider` (CHECK) that also implements
-`kit.ProvisionActor` (ACT), so charly registers the multi-role adapter:
+`filetype`, `mode`, `owner` and `group_of` describe the path itself. `size`, `sha256` and `content` follow a symlink to the file
+it leads to. These three and `link_target` take a comparison, such as `contains`, `equals`, `matches` or `gt`.
 
-- **CHECK** — stats the path via the live check engine and asserts the requested
-  attributes.
-- **ACT** — renders an idempotent runtime file-creation (`mkdir` / `touch` /
-  `cat` heredoc + `chmod`).
+The verb needs a shell and the core utilities where the check runs, and BusyBox has them. When it cannot look
+at the path, for example in a directory the user may not read, the check ends with an error; it never counts as
+"does not exist".
 
-It is **host-coupled** (compiled-in only): the check runs against the live
-`kit.CheckContext` and the act renders a provision script. The `contains` /
-`link_target` matchers accept a bare scalar and default it to the `contains`
-(substring) operator, reusing `sdk.MatchAll`.
+## Use it
 
-## How to use it
-
-Compose the plugin candy in a box or check bed's `candy:` list:
+The verb is built into charly, so a check in a candy or a deployment names only the path:
 
 ```yaml
-- '@github.com/opencharly/plugin-file/candy/plugin-file:<tag>'
+- check: the configuration is there and nobody else reads it
+  file: {path: /etc/app/app.conf, mode: "0600", owner: app, content: {contains: "port = 8080"}}
+
+- check: the time zone is set
+  file: {path: /etc/localtime, filetype: symlink, link_target: {contains: zoneinfo}}
+
+- check: the installer left nothing behind
+  file: {path: /tmp/setup, present: false}
 ```
 
-Then author the verb in a plan:
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-file/plugin-file/
 
-```yaml
-- check: /etc/hostname exists
-  id: file-verb-dispatches
-  file:
-    file: /etc/hostname
-    exists: true
-  context: [runtime]
-```
+## OpenCharly
 
-## Layout
+**The hive coding tool for you and your agents.**
 
-- `candy/plugin-file/` — the plugin module: `plugin.go` (the
-  `kit.CheckVerbProvider` + `kit.ProvisionActor` + `NewCheckVerb()`/`NewMeta()`),
-  `schema/file.cue` (the self-contained `#FileInput`),
-  `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-
-## Related
-
-- Owning skill: `/charly-internals:plugin` — the plugin/provider model, including
-  the `kit` check-verb and provision-actor contracts. This candy carries no
-  `skill:` entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291).
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.

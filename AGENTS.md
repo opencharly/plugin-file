@@ -1,58 +1,45 @@
-# AGENTS.md — plugin-file
+# plugin-file — agent rules
 
-Standalone plugin repo for the `file` capability (`verb:file`) — the multi-role
-state-provision verb (CHECK + ACT), a host-coupled `kit.CheckVerbProvider` /
-`kit.ProvisionActor`. The plugin is a Go module at `candy/plugin-file/` (module
-path `github.com/opencharly/plugin-file/candy/plugin-file`); the root `charly.yml`
-only declares `discover: candy` so the repo is a project and its candy is
-scanned.
+> The org rulebook is the umbrella [`AGENTS.md`](https://github.com/opencharly/opencharly/blob/main/AGENTS.md)
+> (opencharly/opencharly). It governs this repo. This file adds the rules only this repo has; read
+> the org rulebook first. The D-numbers are rows of the umbrella's
+> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md).
 
-Canonical files:
+## C0 for this repo
 
-- `candy/plugin-file/charly.yml` — the `plugin-file:` candy entity (`plugin:`
-  block, `plan:` check).
-- `candy/plugin-file/plugin.go` — the `kit.CheckVerbProvider` +
-  `kit.ProvisionActor` (`NewCheckVerb()` + `NewMeta()` + `RunVerb` / act).
-- `candy/plugin-file/schema/file.cue` — the self-contained `#FileInput`.
-- `candy/plugin-file/params/cue_types_gen.go` — generated params (do not
-  hand-edit).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-- `README.md` — user overview only; never agent guidance.
+- `/charly-internals:plugin` — before any change to the verb or its manifest.
+- `/charly-internals:go` — before any change to Go code or to `schema/file.cue`.
+- `/charly-check:check` — before a check is written or run.
 
-## Load these skills first (R0)
+## A path that was not looked at is an error
 
-- `/charly-internals:plugin` — the plugin authoring reference: the `plugin:`
-  block, the unified Provider model, the `kit` check-verb / provision-actor
-  contracts, the per-plugin CUE-schema contract, placement. Load before touching
-  the provider or schema.
-- `/charly-check:check` — the declarative check-verb surface the `file:` verb is
-  authored through.
-- `/charly-internals:git-workflow` — before any git/PR action.
+*Enforces: C3 (D-LAW-5, D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks at a path. **Do:** read
+everything the check names with one script through core's `exec`, and use nothing there that BusyBox lacks.
+Call a path absent only when `stat` says that nothing is there, and answer every other failure as an error,
+because a check with `present: false` or `not` would pass on what nobody saw. **Done when:**
+`TestThePluginSeesWhatAPathIs`, `TestAnAbsentPathIsAbsentInEveryLanguage` and `TestStatOutputThatIsNotReadIsAnError`
+pass; the first looks at real files as a user who may not read all of them, and the last makes the verb see what
+`stat` never prints. *Detail:* `/charly-internals:plugin`.
 
-## Build / validate / test
+## The schema is the one source of the input
 
-- `go build ./...` in `candy/plugin-file/` — compile the plugin module.
-- `go test ./...` in `candy/plugin-file/` — the plugin's Go tests.
-- `charly box validate` at the repo root — the structural check (the candy +
-  `plugin:` block, CUE schema).
-- The merge gate is the **org-wide** `charly/pr-validator` (required check
-  `validate / validate`, defined in `opencharly/.github`); this repo has **no**
-  per-repo candy gate.
+*Enforces: C4 (D-SCH-3, D-VERB-3, D-VERB-9).* **When:** you change what a check may write under `file`.
+**Do:** edit `#FileCheck` in `schema/file.cue` and run `go test ./params -update`, which writes
+`params/cue_types_gen.go`. `#FileCheck` describes the value under the word, never the word as a key, and
+none of the check's own fields, such as `run_as`, `timeout` and `retry`: they are `spec`'s, the same for
+every verb. **Done when:** `TestTheSchemaTakesAPathAndWhatItIs` has a case for the change, and
+`go test ./...` passes without `-update`. *Detail:* `/charly-internals:go`, `/charly-check:check`.
 
-## Modify this repo
+## The gate
 
-- Edit the `plugin-file:` candy entity, the Go source, and `schema/file.cue`
-  **together** — the schema is the single source for the `params/` struct.
-- The verb is host-coupled and compiled-in; keep both roles (CHECK `RunVerb` and
-  ACT provision) working, and reuse `sdk.MatchAll` for matcher evaluation.
+Before a push, run the commands of every class the change has, in this repository's root.
 
-## Landing
+| Change class | Command |
+|---|---|
+| Go code or the schema | `go vet ./...`, `golangci-lint run ./...`, `go test -race ./...` |
+| A `charly.yml` | `charly box validate` |
 
-- PR-only. Every change lands through a pull request; the org-required
-  `charly/pr-validator` validates the diff and body and arms native auto-merge on
-  PASS. Direct pushes to `main` are blocked.
-- History is `git log`: one squash commit per PR, whose message is the PR title and
-  body, at its CalVer tag.
-- The authoritative rulebook is the umbrella `AGENTS.md` in
-  `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Do not
-  restate its rules here.
+## Where things are documented
+
+- `README.md` — what the verb does and how a check uses it.
+- `schema/file.cue` — the input the verb takes.

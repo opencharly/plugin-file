@@ -10,7 +10,7 @@ func TestTheSchemaTakesAPathAndWhatItIs(t *testing.T) {
 	plugintest.Schema(t, map[string]map[string]bool{"#FileCheck": {
 		`{"path":"/etc/hosts"}`:                                                                      true,
 		`{"path":"${HOME}/x","present":false}`:                                                       true,
-		`{"path":"/a","present":false,"content":"b"}`:                                                false,
+		`{"path":"/a","present":false,"content":{"equals":"b"}}`:                                     false,
 		`{"path":"/a","present":false,"mode":"0644"}`:                                                false,
 		`{"path":"/a","present":false,"owner":"root"}`:                                               false,
 		`{"path":"/a","present":false,"group_of":"root"}`:                                            false,

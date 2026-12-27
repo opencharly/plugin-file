@@ -187,4 +187,15 @@ func TestStatOutputThatIsNotReadIsAnError(t *testing.T) {
 			t.Errorf("%q is read as %+v", output, e)
 		}
 	}
+	bin := t.TempDir()
+	malformed := "#!/bin/sh\nprintf 'zz\\nroot\\nroot\\n'\nexit 0\n"
+	if err := os.WriteFile(filepath.Join(bin, "stat"), []byte(malformed), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	plugin := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue(""))
+	seen, failed := plugintest.Check(t.Context(), t, plugin, "file", map[string]any{"path": "/a"}, nil)
+	if !strings.HasPrefix(failed, "unavailable: /a: ") || seen.ExitStatus != 0 {
+		t.Errorf("malformed stat output: observed %+v, error %q; want an unavailable error", seen, failed)
+	}
 }

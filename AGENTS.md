@@ -13,12 +13,13 @@
 
 ## A path that was not looked at is an error
 
-*Enforces: C3 (D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks at a path. **Do:** read
+*Enforces: C3 (D-LAW-5, D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks at a path. **Do:** read
 everything the check names with one script through core's `exec`, and use nothing there that BusyBox lacks.
 Call a path absent only when `stat` says that nothing is there, and answer every other failure as an error,
 because a check with `present: false` or `not` would pass on what nobody saw. **Done when:**
-`TestThePluginSeesWhatAPathIs` and `TestAnAbsentPathIsAbsentInEveryLanguage` pass; the first looks at real
-files as a user who may not read all of them. *Detail:* `/charly-internals:plugin`.
+`TestThePluginSeesWhatAPathIs`, `TestAnAbsentPathIsAbsentInEveryLanguage` and `TestStatOutputThatIsNotReadIsAnError`
+pass; the first looks at real files as a user who may not read all of them, and the last makes the verb see what
+`stat` never prints. *Detail:* `/charly-internals:plugin`.
 
 ## The schema is the one source of the input
 

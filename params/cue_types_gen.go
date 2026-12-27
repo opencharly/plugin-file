@@ -8,7 +8,9 @@ import (
 
 // #FileCheck — what a check writes under `file`: the path, whether it exists, and what it is. `mode`, `owner`,
 // `group_of` and `filetype` are those of the path itself; `content`, `sha256` and `size` are those of the file
-// a symlink leads to, and `link_target` is the path it leads to in the end.
+// a symlink leads to, and `link_target` is the path it leads to in the end. A path that must not exist has
+// nothing to compare (D-PAT-4): the fields exist only when `present` is true, so closedness refuses them by
+// name otherwise.
 type FileCheck struct {
 	Present bool `yaml:"present,omitempty" json:"present"`
 

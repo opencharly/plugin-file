@@ -136,6 +136,10 @@ func TestThePluginSeesWhatAPathIs(t *testing.T) {
 			t.Errorf("the venue was asked for %+v, want one command as daemon in the check's own venue", asked)
 		}
 	}
+	// A check that omits `present` expects the path to exist: the schema's default is true.
+	if seen, failed := plugintest.Check(t.Context(), t, plugin, "file", check{"path": dir + "/" + file}, nil); failed != "" || seen.ExitStatus != 0 || !strings.Contains(seen.Stdout+seen.Stderr, "is a file with mode 0600") {
+		t.Errorf("present omitted: observed %+v, error %q", seen, failed)
+	}
 	seen, failed := plugintest.Check(t.Context(), t, plugin, "file", check{"path": short + "/s", "present": true, "filetype": "file"}, nil)
 	if failed != "" || !strings.Contains(seen.Stderr, "is a device, socket or pipe") {
 		t.Errorf("a socket: observed %+v, error %q", seen, failed)
@@ -173,5 +177,14 @@ func TestAnAbsentPathIsAbsentInEveryLanguage(t *testing.T) {
 	absent := map[string]any{"path": bin + "/absent", "present": false}
 	if seen, failed := plugintest.Check(t.Context(), t, plugin, "file", absent, nil); failed != "" || seen.ExitStatus != 0 {
 		t.Errorf("observed %+v, error %q", seen, failed)
+	}
+}
+
+// a stat line the verb cannot read is an error, never a value.
+func TestStatOutputThatIsNotReadIsAnError(t *testing.T) {
+	for _, output := range []string{"", "81a4\nroot\nroot", "zz\nroot\nroot\n"} {
+		if e, _, err := read(output); err == nil {
+			t.Errorf("%q is read as %+v", output, e)
+		}
 	}
 }

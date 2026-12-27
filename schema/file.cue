@@ -7,8 +7,9 @@ package schema
 
 import "github.com/opencharly/spec/schema"
 
-// _fileType is what a check can expect a path to be.
+// _fileType is what a check can expect a path to be, and _fileTypeWord its word list.
 _fileType: {file: {}, directory: {}, symlink: {}}
+_fileTypeWord: [for w, _ in _fileType {w}]
 
 // #FileCheck — what a check writes under `file`: the path, whether it exists, and what it is. `mode`, `owner`,
 // `group_of` and `filetype` are those of the path itself; `content`, `sha256` and `size` are those of the file
@@ -16,6 +17,7 @@ _fileType: {file: {}, directory: {}, symlink: {}}
 #FileCheck: {
 	path!: schema.#AbsPath
 	schema.#PresenceFields...
+	present: *true | bool // the one field the rule below names
 	content?:     schema.#Matcher
 	mode?:        schema.#FileMode
 	owner?:       schema.#Text
@@ -23,5 +25,15 @@ _fileType: {file: {}, directory: {}, symlink: {}}
 	sha256?:      schema.#Matcher
 	size?:        schema.#Matcher
 	link_target?: schema.#Matcher
-	filetype?: or([for w, _ in _fileType {w}])
+	filetype?: or(_fileTypeWord)
+	if present == false {
+		content?:     _|_ // D-PAT-4: a path that must not exist has nothing to compare
+		mode?:        _|_
+		owner?:       _|_
+		group_of?:    _|_
+		sha256?:      _|_
+		size?:        _|_
+		link_target?: _|_
+		filetype?:    _|_
+	}
 }

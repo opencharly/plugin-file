@@ -55,9 +55,6 @@ func attributes(in params.FileCheck) []attribute {
 }
 
 func observe(ctx context.Context, check *sdk.VerbCheck, in params.FileCheck) (spec.CheckOutput, error) {
-	if !in.Present && in != (params.FileCheck{Path: in.Path}) {
-		return spec.CheckOutput{}, callerror.Errorf("invalid", "a path that must not exist has nothing to compare: write present: false alone")
-	}
 	named := attributes(in)
 	script := "export LC_ALL=C; path=" + shellquote.ShellQuote(string(in.Path)) + `; stat -c '%f
 %U

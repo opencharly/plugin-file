@@ -16,7 +16,7 @@ type FileCheck struct {
 
 	Path spec.AbsPath `yaml:"path,omitempty" json:"path"`
 
-	Content spec.Matcher `yaml:"content,omitempty" json:"content,omitempty"`
+	Content spec.Matcher `yaml:"content,omitempty" json:"content,omitempty,omitzero"`
 
 	Mode spec.FileMode `yaml:"mode,omitempty" json:"mode,omitempty"`
 
@@ -24,11 +24,11 @@ type FileCheck struct {
 
 	Group_of spec.Text `yaml:"group_of,omitempty" json:"group_of,omitempty"`
 
-	Sha256 spec.Matcher `yaml:"sha256,omitempty" json:"sha256,omitempty"`
+	Sha256 spec.Matcher `yaml:"sha256,omitempty" json:"sha256,omitempty,omitzero"`
 
-	Size spec.Matcher `yaml:"size,omitempty" json:"size,omitempty"`
+	Size spec.Matcher `yaml:"size,omitempty" json:"size,omitempty,omitzero"`
 
-	Link_target spec.Matcher `yaml:"link_target,omitempty" json:"link_target,omitempty"`
+	Link_target spec.Matcher `yaml:"link_target,omitempty" json:"link_target,omitempty,omitzero"`
 
 	Filetype string `yaml:"filetype,omitempty" json:"filetype,omitempty"`
 }

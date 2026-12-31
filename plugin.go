@@ -1,9 +1,8 @@
 // Package file is the `file` check verb: it observes whether a path exists where the check runs, and what it
-// is (D-VERB-6).
+// is (D-FILE-1).
 //
 // One server serves it in both places a plugin runs: core calls NewServer in its own process for
-// the copy its binary carries, and cmd/serve starts the same server as a process of its own
-// (D-CORE-4, D-PROTO-3).
+// the copy its binary carries, and cmd/serve starts the same server as a process of its own.
 package file
 
 import (
